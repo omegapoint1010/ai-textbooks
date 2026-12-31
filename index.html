@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9f8f2">
+<title>AI教科書ライブラリ</title>
+<meta name="description" content="経済学、政治学、知的財産法、会計、SNSマーケティング、健康科学、哲学の教科書を、書名やキーワードから探せます。">
+<style>
+  :root {
+    --paper: #f9f8f2;
+    --ink: #182e2b;
+    --muted: #505e59;
+    --green: #0c594b;
+    --line: #cacfc6;
+    --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0 auto;
+    max-width: 74rem;
+    padding: 0 clamp(1.1rem, 5vw, 4rem);
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem/1.75 "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    line-break: strict;
+    overflow-wrap: anywhere;
+  }
+  h1, h2, p { margin: 0; }
+  a { color: var(--green); text-underline-offset: .25em; }
+  :focus-visible { outline: 3px solid #b34521; outline-offset: 4px; }
+  header { padding: clamp(2rem, 6vw, 4.5rem) 0 clamp(2rem, 5vw, 3.75rem); }
+  .imprint {
+    display: flex;
+    gap: .8rem;
+    align-items: center;
+    color: var(--green);
+    font: bold .75rem/1.25 system-ui, sans-serif;
+    letter-spacing: .18em;
+  }
+  .imprint::after { content: ""; flex: 1; border-top: 1px solid currentColor; }
+  h1 {
+    font: 700 clamp(1.7rem, 8.1vw, 4rem)/1.4 var(--serif);
+    letter-spacing: .02em;
+    margin-top: 1.1rem;
+  }
+  h1 span { font-family: Georgia, serif; margin-right: .13em; }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .8rem;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: .8rem;
+  }
+  .heading { display: flex; align-items: baseline; gap: 1rem; }
+  #catalog { font-size: 1.1rem; font-weight: 700; letter-spacing: .09em; }
+  #count { font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .search { position: relative; width: min(100%, 21rem); }
+  .search svg {
+    position: absolute;
+    left: .9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--green);
+    pointer-events: none;
+  }
+  input {
+    display: block;
+    width: 100%;
+    min-height: 2.85rem;
+    border: 1px solid #818d85;
+    border-radius: .25rem;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    padding: .4rem .8rem .4rem 2.7rem;
+  }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  .book {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem clamp(1rem, 2.5vw, 2rem);
+    padding: 1.7rem 0;
+    border-bottom: 1px solid var(--line);
+    break-inside: avoid;
+  }
+  .number {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 3.65rem;
+    height: 5rem;
+    margin-top: .25rem;
+    background: linear-gradient(90deg, transparent 10%, #ffffff38 10% 12%, transparent 12%), var(--green);
+    border-radius: .22rem .08rem .08rem .22rem;
+    box-shadow: inset 0 -3px 0 #0002;
+    color: white;
+    font: 1.3rem/1 Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    padding-left: .32rem;
+  }
+  .book:nth-of-type(4n+2) .number { background-color: #98472f; }
+  .book:nth-of-type(4n+3) .number { background-color: #345675; }
+  .book:nth-of-type(4n) .number { background-color: #6b5c2d; }
+  .category { color: var(--green); font-weight: 600; font-size: .79rem; letter-spacing: .06em; }
+  h2 { font: 700 clamp(1.22rem, 2.5vw, 1.65rem)/1.5 var(--serif); margin: .15rem 0 .3rem; }
+  h2 a { color: inherit; text-decoration: none; }
+  h2 a:hover, h2 a:focus-visible { text-decoration: underline; text-decoration-thickness: 1px; }
+  .description { font-size: .94rem; color: var(--muted); }
+  .formats { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .pending { color: var(--muted); font-size: .82rem; letter-spacing: .05em; }
+  .pending::before { content: ""; display: inline-block; width: .46em; height: .46em; border-radius: 50%;
+    border: 1px solid currentColor; margin: 0 .55em .12em 0; }
+  .formats a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: .45rem .85rem;
+    border: 1px solid var(--green);
+    border-radius: .25rem;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .formats a:first-child { color: white; background-color: var(--green); }
+  .formats a:hover, .formats a:focus-visible { color: white; background: var(--ink); }
+  #empty { padding: 3rem 0; text-align: center; color: var(--muted); }
+  footer { text-align: right; padding: 2rem 0 3rem; font-size: .9rem; }
+  footer a { display: inline-block; padding: .6rem 0; }
+  @media (max-width: 50rem) {
+    .book { grid-template-columns: auto minmax(0, 1fr); padding: 1.35rem 0; }
+    .formats { grid-column: 2; }
+  }
+  @media (max-width: 35rem) {
+    .search { width: 100%; }
+    .number { width: 2.6rem; height: 3.65rem; font-size: 1.05rem; }
+    .book { column-gap: .85rem; }
+    .formats a { padding-inline: .65rem; }
+  }
+  @media (max-width: 25rem) { .formats:has(a) { grid-column: 1 / -1; } }
+  @media print {
+    body { padding: 0; background: white; }
+    .search, footer { display: none; }
+    header { padding: 1rem 0; }
+    .book { padding: .8rem 0; }
+    .number, .formats a:first-child { color: var(--ink); background: none !important; box-shadow: none; }
+  }
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="imprint" aria-hidden="true">
+    <svg width="34" height="26" viewBox="0 0 34 26" fill="currentColor">
+      <rect y="3" width="6" height="23" rx="1"/>
+      <rect x="8" width="7" height="26" rx="1"/>
+      <rect x="17" y="5" width="4" height="21" rx=".7"/>
+      <path d="M21 3 27 1 34 24 28 26Z" fill="#a64829"/>
+    </svg>
+    AI TEXTBOOKS
+  </div>
+  <h1><span>AI</span>教科書ライブラリ</h1>
+</header>
+<main aria-labelledby="catalog">
+  <div class="toolbar">
+    <div class="heading">
+      <p id="catalog">書籍目録</p>
+      <span id="count" role="status" aria-atomic="true">全7冊</span>
+    </div>
+    <div class="search" role="search" hidden>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.25"/><path d="m13 13 5.5 5.5"/>
+      </svg>
+      <input type="search" id="query" aria-label="書名・分野・キーワードで検索" placeholder="書名・分野・キーワードで検索">
+    </div>
+  </div>
+  <article class="book" data-category="経済学">
+<span class="number">01</span>
+<div class="info"><p class="category">経済学</p>
+<h2>中級マクロ経済学</h2>
+<p class="description">日本の公的統計とシミュレーションから、経済モデルと社会のつながりを読む。</p></div>
+<div class="formats"><span class="pending">本文準備中</span></div></article>
+<article class="book" data-category="政治学">
+<span class="number">02</span>
+<div class="info"><p class="category">政治学</p>
+<h2>日本の政治と政策</h2>
+<p class="description">戦後の政策と公的統計をたどり、政策の効果をどう確かめるかを考える。</p></div>
+<div class="formats"><span class="pending">本文準備中</span></div></article>
+<article class="book" data-category="法律">
+<span class="number">03</span>
+<div class="info"><p class="category">法律</p>
+<h2>知的財産法</h2>
+<p class="description">知的財産を守る制度の基礎と、国内でのAIをめぐる議論を学ぶ。</p></div>
+<div class="formats"><span class="pending">本文準備中</span></div></article>
+<article class="book" data-category="会計">
+<span class="number">04</span>
+<div class="info"><p class="category">会計</p>
+<h2>簿記・財務会計・管理会計</h2>
+<p class="description">日々の取引の記録から、財務諸表の読み方や経営判断への活用までを学ぶ。</p></div>
+<div class="formats"><span class="pending">本文準備中</span></div></article>
+<article class="book" data-category="マーケティング">
+<span class="number">05</span>
+<div class="info"><p class="category">マーケティング</p>
+<h2>SNSマーケティングの教科書</h2>
+<p class="description">X、Instagram、TikTokでのアカウント運営と広告の使い方を学ぶ。</p></div>
+<div class="formats"><span class="pending">本文準備中</span></div></article>
+<article class="book" data-category="健康科学">
+<span class="number">06</span>
+<div class="info"><p class="category">健康科学</p>
+<h2>健康科学の教科書</h2>
+<p class="description">栄養学や食材の基礎から、毎日の生活と健康の関係を考える。</p></div>
+<div class="formats"><span class="pending">本文準備中</span></div></article>
+<article class="book" data-category="哲学">
+<span class="number">07</span>
+<div class="info"><p class="category">哲学</p>
+<h2>シンギュラリティ時代の哲学</h2>
+<p class="description">AIが社会や倫理にもたらす変化を、現代の哲学者とともに考える。</p></div>
+<div class="formats"><span class="pending">本文準備中</span></div></article>
+  <p id="empty" hidden>該当する教科書がありません。別のキーワードをお試しください。</p>
+</main>
+<footer><a href="#top">ページ上部へ ↑</a></footer>
+<script>
+  const query = document.getElementById('query');
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
+  const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,
+    char => String.fromCharCode(char.charCodeAt(0) - 96));
+  const books = Array.from(document.querySelectorAll('.book'), book => {
+    const title = book.querySelector('h2').textContent.trim();
+    book.querySelectorAll('.formats a').forEach(link => {
+      link.setAttribute('aria-label', link.textContent.trim() + '（' + title + '）');
+    });
+    return { book, text: normalize(book.querySelector('.info').textContent) };
+  });
+  function filterBooks() {
+    const terms = normalize(query.value).split(/\s+/).filter(Boolean);
+    let visible = 0;
+    for (const {book, text} of books) {
+      book.hidden = !terms.every(term => text.includes(term));
+      if (!book.hidden) visible++;
+    }
+    count.textContent = terms.length ? visible + '冊 / 全' + books.length + '冊' : '全' + books.length + '冊';
+    empty.hidden = visible > 0;
+  }
+  query.addEventListener('input', filterBooks);
+  window.addEventListener('pageshow', filterBooks);
+  document.querySelector('.search').hidden = false;
+  filterBooks();
+</script>
+</body>
+</html>
